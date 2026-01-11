@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Support</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #fff7f0;
+        }
+        .support-card {
+            max-width: 650px;
+            margin: 50px auto;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            background: white;
+            border: 6px solid #ff7a00;
+            border-bottom: none;
+        }
+        h2, .contact-info h5 {
+            color: #ff7a00;
+        }
+        .form-control {
+            border-radius: 12px;
+            border: 1px solid #ffa94d;
+            padding: 10px;
+        }
+        textarea.form-control {
+            height: 100px;
+        }
+        .btn-primary {
+            background-color: #ff7a00;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 20px;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            background-color: #e96b00;
+        }
+        .contact-info {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .contact-info h5 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        .contact-info a {
+            display: inline-block;
+            margin: 5px 10px;
+            color: #ff7a00;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .contact-info a::before {
+            margin-right: 5px;
+        }
+        .contact-info .phone::before {
+            content: "📞";
+        }
+        .contact-info .email::before {
+            content: "✉️";
+        }
+    </style>
+</head>
+<body>
+<div class="support-card">
+    <h2 class="text-center mb-4">We're Here to Help</h2>
+    {% if order_id %}
+    <p class="text-center text-gray-600 mb-4">Support for Order ID: {{ order_id }}</p>
+    {% endif %}
+    {% if messages %}
+        <div class="mb-3">
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'warning' %}alert-warning{% else %}alert-info{% endif %}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <form method="post" action="{% url 'ticket' %}">
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        <div class="mb-3">
+            <label for="id_name" class="form-label">Name</label>
+            {{ form.name }}
+        </div>
+        <div class="mb-3">
+            <label for="id_email" class="form-label">Email</label>
+            <input type="email" name="email" id="id_email" class="form-control" placeholder="Your email" required value="{{ form.email.value|default:'' }}">
+            {% if form.email.errors %}
+                <div class="text-danger">{{ form.email.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label for="id_subject" class="form-label">Subject</label>
+            {{ form.subject }}
+        </div>
+        <div class="mb-3">
+            <label for="id_message" class="form-label">Message</label>
+            {{ form.message }}
+        </div>
+        {{ form.order_id }}
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary">Submit Ticket</button>
+        </div>
+    </form>
+    <div class="contact-info">
+        <h5>Need Immediate Assistance?</h5>
+        <a href="tel:+91 1421234567" class="phone">+91 1421234567</a>
+        <a href="mailto:foodzzwebsite64@gmail.com" class="email">foodzzwebsite64@gmail.com</a>
+    </div>
+</div>
+</body>
+</html>

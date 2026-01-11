@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UPI Payment - Foodzz</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <style>
+    .custom-shadow {
+      box-shadow: 0 4px 15px rgba(255, 102, 0, 0.1);
+    }
+    .custom-shadow:hover {
+      box-shadow: 0 8px 25px rgba(255, 102, 0, 0.2);
+    }
+    .orange-button {
+      background-color: #ff6600;
+      color: white;
+      transition: all 0.3s ease;
+    }
+    .orange-button:hover {
+      background-color: #e65c00;
+      box-shadow: 0 6px 20px rgba(255, 102, 0, 0.4);
+    }
+    h1 {
+      color:#ffffff;
+      text-align: center;
+      background-color: rgba(255, 102, 0, 0.4);
+
+    }
+  </style>
+</head>
+<body class="bg-orange-50 min-h-screen">
+  <section class="py-10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+        <div class="flex items-center mb-10 bg-orange-600 text-white p-5 rounded-xl shadow-lg">
+            <a href="{% url 'select_payment' %}" class="hover:text-orange-200 transition-all">
+              <i class="fas fa-arrow-left text-2xl text-white hover:text-orange-200 transition-all"></i>
+            </a>
+            <h1 class="text-3xl font-bold ml-4">UPI Payment</h1>
+          </div>
+
+      <!-- Order Summary -->
+      <div class="bg-white p-6 rounded-xl custom-shadow border border-orange-200 mb-8 transition-all">
+        <div class="flex items-center border-b border-orange-100 pb-3 mb-4">
+          <i class="fas fa-receipt text-orange-600 mr-3 text-xl"></i>
+          <h2 class="text-xl font-semibold text-gray-800">Order Summary</h2>
+        </div>
+        <div class="space-y-2 text-gray-700 text-base">
+          <p><strong>Order ID:</strong> {{ order.order_id }}</p>
+          <p><strong>Total Amount:</strong> <span class="text-orange-600 font-bold text-lg">₹{{ order.total_price|floatformat:2|default:"0.00" }}</span></p>
+        </div>
+      </div>
+
+      <!-- UPI Payment Section -->
+      <div class="bg-white p-6 rounded-xl custom-shadow border border-orange-200">
+        <div class="flex items-center border-b border-orange-100 pb-3 mb-4">
+          <i class="fas fa-qrcode text-orange-600 mr-3 text-xl"></i>
+          <h2 class="text-xl font-semibold text-gray-800">Pay with UPI</h2>
+        </div>
+
+        <div class="text-center">
+          <p class="text-gray-700 mb-4 text-lg">Scan the QR code below or click the link to pay via UPI:</p>
+          <img src="{{ qr_code_data_url }}" alt="UPI QR Code" class="mx-auto mb-4 w-48 h-48 rounded-lg shadow-md border border-orange-100">
+          
+          <a href="{{ upi_link }}" class="text-orange-600 font-semibold hover:underline mb-4 block text-lg">
+            Pay ₹{{ order.total_price|floatformat:2 }} via UPI
+          </a>
+
+          <p class="text-gray-600 text-sm mb-4">After completing the payment, click the button below:</p>
+          <a href="{% url 'payment_success' %}?order_id={{ order.order_id }}"
+             class="orange-button px-6 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl inline-flex items-center">
+            Payment Completed <i class="fas fa-check ml-2"></i>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</body>
+</html>

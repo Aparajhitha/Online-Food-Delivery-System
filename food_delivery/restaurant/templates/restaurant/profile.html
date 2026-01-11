@@ -1,0 +1,61 @@
+{% extends 'restaurant/base.html' %}
+
+{% block title %}Profile - Foodzz{% endblock %}
+
+{% block content %}
+    <!-- Profile Section -->
+    <section class="py-8">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-semibold text-orange-600 mb-4">Your Profile</h2>
+                {% if user.is_authenticated %}
+                    <div class="space-y-4">
+                        <p><span class="font-bold text-orange-600">Username:</span> {{ user.username }}</p>
+                        <p><span class="font-bold text-orange-600">Email:</span> {{ user.email|default:"Not provided" }}</p>
+                        <p><span class="font-bold text-orange-600">First Name:</span> {{ user.first_name|default:"Not provided" }}</p>
+                        <p><span class="font-bold text-orange-600">Last Name:</span> {{ user.last_name|default:"Not provided" }}</p>
+                        {% if profile %}
+                            <p><span class="font-bold text-orange-600">Address:</span> {{ profile.address|default:"Not provided" }}</p>
+                            <p><span class="font-bold text-orange-600">Contact Number:</span> {{ profile.contact_number|default:"Not provided" }}</p>
+                        {% endif %}
+                        <!-- Veg Mode Toggle -->
+                        <div class="flex items-center space-x-4">
+                            <span class="font-bold text-orange-600">Veg Mode:</span>
+                            <form method="POST" action="{% url 'toggle_veg_mode' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{% url 'profile' %}">
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" name="veg_mode" {% if request.session.veg_mode %}checked{% endif %} onchange="this.form.submit()" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-orange-600"></div>
+                                    <div class="absolute w-5 h-5 bg-white rounded-full transition-all peer-checked:translate-x-5"></div>
+                                </label>
+                            </form>
+                        </div>
+                        <!-- Website Experience Rating -->
+                        <div class="space-y-2">
+                            <p><span class="font-bold text-orange-600">Rate Your Website Experience:</span></p>
+                            <form method="POST" action="{% url 'rate_website' %}">
+                                {% csrf_token %}
+                                <div class="flex space-x-1">
+                                    {% for i in "12345" %}
+                                        <input type="radio" name="rating" value="{{ i }}" id="rating-{{ i }}" class="hidden" {% if user_rating == i %}checked{% endif %} onchange="this.form.submit()">
+                                        <label for="rating-{{ i }}" class="cursor-pointer text-2xl {% if i <= user_rating %}text-yellow-500{% else %}text-gray-300{% endif %} hover:text-yellow-400">★</label>
+                                    {% endfor %}
+                                </div>
+                            </form>
+                        </div>
+                        <!-- Debug: Confirm user and session -->
+                        <p class="text-gray-500 text-sm">User ID: {{ user.id }} (for debugging)</p>
+                        <p class="text-gray-500 text-sm">Session ID: {{ request.session.session_key }} (for debugging)</p>
+                    </div>
+                    <div class="mt-6 flex space-x-4">
+                        <a href="{% url 'order_history' %}" class="bg-orange-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-orange-700">View Order History</a>
+                        <a href="{% url 'logout' %}" class="bg-gray-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-gray-600">Logout</a>
+                    </div>
+                {% else %}
+                    <p class="text-orange-600">You are not logged in. Please <a href="{% url 'login' %}" class="text-orange-600 underline hover:text-orange-700">log in</a> to view your profile.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

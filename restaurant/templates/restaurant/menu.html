@@ -1,0 +1,21 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu</title>
+    <link rel="stylesheet" href="{% static 'restaurant/css/styles.css' %}">
+</head>
+<body>
+    <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Restaurants</h1>
+    <div class="restaurant-list grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {% for restaurant in restaurants %}
+            <div class="restaurant-item bg-white rounded-lg shadow-lg p-4 hover:shadow-xl transition-shadow duration-300">
+                <h2 class="text-xl font-semibold text-gray-800 mb-2">{{ restaurant.name }}</h2>
+                <a href="{% url 'restaurant_detail' restaurant.id %}" class="inline-block bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">View Menu</a>
+            </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

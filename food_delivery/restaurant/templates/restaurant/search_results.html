@@ -1,0 +1,76 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Search Results - Foodzz{% endblock %}
+
+{% block content %}
+    <!-- Add the cart icon at the top right corner -->
+    {% if user.is_authenticated %}
+    <div class="fixed top-4 right-4 z-50">
+        <a href="{% url 'cart_view' %}" class="relative inline-block text-orange-600 hover:text-orange-700">
+            <i class="fas fa-shopping-cart fa-2x"></i>
+            <span 
+                id="cart-count" 
+                class="absolute -top-2 -right-3 bg-red-600 text-white rounded-full px-2 text-xs font-semibold">
+                {{ cart_count|default:0 }}
+            </span>
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Search Results Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-8">Search Results for "{{ query }}"</h1>
+
+            <!-- Restaurants Section -->
+            <div class="mb-12">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Restaurants</h2>
+                {% if restaurants %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {% for restaurant in restaurants %}
+                    <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
+                        <img src="{% if restaurant.image %}{{ restaurant.image.url }}{% else %}https://images.unsplash.com/photo-1517248135467-4c7edcad34c4{% endif %}" alt="{{ restaurant.name }}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="text-xl font-semibold text-gray-800">{{ restaurant.name }}</h3>
+                            <p class="text-gray-600">{{ restaurant.cuisine.name }}</p>
+                            <p class="text-gray-500 mt-2">⭐ {{ restaurant.rating|default:"N/A" }} ({{ restaurant.review_count|default:0 }} reviews)</p>
+                            <a href="{% url 'restaurant_menu_view' restaurant.id %}" class="mt-4 inline-block text-orange-500 font-semibold hover:text-orange-600">View Menu</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-600">No restaurants found.</p>
+                {% endif %}
+            </div>
+
+            <!-- Items Section -->
+            <div>
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Items</h2>
+                {% if menu_items %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {% for item in menu_items %}
+                    <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
+                        <img src="{% if item.image %}{{ item.image.url }}{% else %}{% static 'restaurant/images/placeholder.png' %}{% endif %}" alt="{{ item.name }}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="text-xl font-semibold text-gray-800">{{ item.name }}</h3>
+                            <p class="text-gray-600">${{ item.price|floatformat:2 }}</p>
+                            <p class="text-gray-500 mt-2">From: {{ item.restaurant.name }}</p>
+                            <button 
+                                class="mt-4 inline-block bg-orange-500 text-white px-4 py-2 rounded-md font-semibold hover:bg-orange-600 add-to-cart"
+                                data-menu-item-id="{{ item.id }}"
+                                data-quantity="1">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-600">No items found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

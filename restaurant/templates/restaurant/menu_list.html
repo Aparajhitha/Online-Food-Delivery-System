@@ -1,0 +1,28 @@
+<!-- templates/restaurant/menu_items.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ restaurant.name }} Menu</title>
+    <link rel="stylesheet" href="{% static 'restaurant/css/styles.css' %}">
+</head>
+<body>
+    <h1>{{ restaurant.name }} Menu</h1>
+    <div class="menu-container">
+        {% for item in menu_items %}
+            <div class="menu-item">
+                <h3>{{ item.name }}</h3>
+                <img src="{{ item.image.url }}" alt="{{ item.name }}" style="width: 200px; height: auto;">
+                <p>{{ item.description }}</p>
+                <p>Price: ${{ item.price }}</p>
+                <form action="{% url 'add_to_cart' item.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Add to Cart</button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6fdfb;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            background-color: #ff6600;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .dashboard {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #ff6600;
+        }
+        .btn {
+            display: block;
+            margin: 10px auto;
+            background-color: #ff6600;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            width: 80%;
+            font-size: 16px;
+            text-decoration: none;
+        }
+        .menu-list {
+            text-align: left;
+            margin: 20px 0;
+        }
+        .menu-list ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        .menu-list li {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+        }
+        .menu-list img {
+            max-width: 50px;
+            margin-left: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+        }
+        input, textarea, select, input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        input[type="checkbox"] {
+            width: auto;
+        }
+        button {
+            background-color: #ff6600;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="header"><h1>Welcome, {{ restaurant.name }} Admin!</h1></div>
+    <div class="dashboard">
+        {% if messages %}
+            <ul>
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <h2>Current Menu Items</h2>
+        <div class="menu-list">
+            <ul>
+                {% for item in menu_items %}
+                    <li>
+                        {{ item.name }} - ₹{{ item.price }} - {{ item.description }} ({{ item.available|yesno:"Available,Unavailable" }})
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <h2>Add New Item</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="form-group">
+                <label for="name">Item Name:</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="description">Description:</label>
+                <textarea id="description" name="description" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="price">Price:</label>
+                <input type="number" step="0.01" id="price" name="price" required>
+            </div>
+            <div class="form-group">
+                <label for="available">Available:</label>
+                <input type="checkbox" id="available" name="available" checked>
+            </div>
+            <div class="form-group">
+                <label for="image">Image:</label>
+                <input type="file" id="image" name="image" accept="image/*">
+            </div>
+            <button type="submit">Add Item</button>
+        </form>
+        <h2>Remove Item</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="remove">
+            <div class="form-group">
+                <label for="item_id">Select Item:</label>
+                <select id="item_id" name="item_id" required>
+                    {% for item in menu_items %}
+                        <option value="{{ item.id }}">{{ item.name }} - ₹{{ item.price }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit">Remove Item</button>
+        </form>
+        <a href="{% url 'restaurant_admin:add_item' %}" class="btn">Add New Item (Separate Page)</a>
+        <a href="{% url 'restaurant_admin:remove_item' %}" class="btn">Remove an Item (Separate Page)</a>
+        <a href="{% url 'restaurant_admin:update_item' %}" class="btn">Update Food Item</a>
+        <a href="{% url 'restaurant_admin:logout' %}" class="btn">Logout</a>
+    </div>
+</body>
+</html>

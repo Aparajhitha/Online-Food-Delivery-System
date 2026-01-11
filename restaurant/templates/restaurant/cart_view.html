@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            background-color: #fff;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        p {
+            color: #666;
+            text-align: center;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #ff6200;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 5px;
+        }
+        .btn:hover {
+            background-color: #e55a00;
+        }
+    </style>
+</head>
+<body>
+    <h1>Your Cart</h1>
+    {% if cart_items %}
+        <ul>
+        {% for item in cart_items %}
+            <li>{{ item.menu_item.name }} (x{{ item.quantity }}) - ₹{{ item.total }}</li>
+        {% endfor %}
+        </ul>
+        <p><strong>Total:</strong> ₹{{ total_price }}</p>
+        <a href="{% url 'checkout' %}" class="btn">Proceed to Checkout</a>
+        {% if last_order %}
+            <a href="{% url 'order_confirmation' order_id=last_order.order_id %}" class="btn">View Last Order Confirmation</a>
+        {% endif %}
+    {% else %}
+        <p>Your cart is empty.</p>
+    {% endif %}
+    <a href="{% url 'restaurant_list_view' %}" class="btn">Continue Shopping</a>
+</body>
+</html>

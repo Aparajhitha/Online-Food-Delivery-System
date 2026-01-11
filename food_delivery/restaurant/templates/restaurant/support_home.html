@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support Page</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #fff7f0;
+    }
+    .support-card {
+      max-width: 650px;
+      margin: 50px auto;
+      border-radius: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+      background: white;
+      border: 6px solid #ff7a00;
+      border-bottom: none;
+    }
+    h1, .contact-info h5 {
+      color: #ff7a00;
+    }
+    .form-control {
+      border-radius: 12px;
+      border: 1px solid #ffa94d;
+      padding: 10px;
+    }
+    .form-select {
+      border-radius: 12px;
+      border: 1px solid #ffa94d;
+      padding: 10px;
+    }
+    #response {
+      border-radius: 12px;
+    }
+    .contact-info {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .contact-info h5 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+    .contact-info a {
+      display: inline-block;
+      margin: 5px 10px;
+      color: #ff7a00;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .contact-info a::before {
+      margin-right: 5px;
+    }
+    .contact-info .phone::before {
+      content: "📞";
+    }
+    .contact-info .email::before {
+      content: "✉️";
+    }
+  </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+  <div class="support-card">
+    <h1 class="text-center mb-4">We’re Here to Help</h1>
+    {% if order_id %}
+    <p class="text-center text-gray-600 mb-4">Support for Order ID: {{ order_id }}</p>
+    {% endif %}
+
+    <!-- Dropdown for selecting issue -->
+    <div class="mb-4">
+      <label for="issue" class="form-label">How can we help you with your order?</label>
+      <select id="issue" class="form-select">
+        <option value="" disabled selected>Select an issue</option>
+        <option value="not-received">I have not received my order</option>
+        <option value="missing-items">Items are missing or incorrect in my order</option>
+        <option value="food-quality">I have food taste, quality, or quantity issue with your order</option>
+        <option value="packaging">I have packaging or spillage issue with your order</option>
+        <option value="raise-ticket">Raise a ticket for another issue</option>
+      </select>
+    </div>
+
+    <!-- Response container -->
+    <div id="response" class="alert alert-info d-none" role="alert">
+      <p id="response-text"></p>
+    </div>
+
+    <!-- Contact info -->
+    <div class="contact-info">
+      <h5>Need Immediate Assistance?</h5>
+      <a href="tel:+91 1421234567" class="phone">+91 1421234567</a>
+      <a href="mailto:foodzzwebsite64@gmail.com" class="email">foodzzwebsite64@gmail.com</a>
+    </div>
+  </div>
+
+  <script>
+    // Order placement timestamp passed from the view
+    const orderPlacedTime = new Date("{{ order_placed_time|date:'c' }}");
+
+    const issueSelect = document.getElementById('issue');
+    const responseDiv = document.getElementById('response');
+    const responseText = document.getElementById('response-text');
+
+    // Function to calculate time difference and determine reply
+    function getReplyMessage(issueMessage) {
+      const currentTime = new Date();
+      const timeDiffHours = (currentTime - orderPlacedTime) / (1000 * 60 * 60); // Convert to hours
+
+      // Default reply (after 3 hours)
+      let defaultReply = `For any concerns, you can write to us at foodzzwebsite64@gmail.com with your concern and order ID, and our team will get back to you within 72 hours. Thank you!`;
+      
+      // Sooner reply (within 3 hours)
+      let soonerReply = `We’ll reach out to you shortly to resolve this issue. Thank you for your patience!`;
+
+      // Determine which reply to use based on time difference
+      let reply = timeDiffHours <= 3 ? soonerReply : defaultReply;
+
+      return `Hey there! ${issueMessage} ${reply}`;
+    }
+
+    issueSelect.addEventListener('change', (e) => {
+      const value = e.target.value;
+      responseDiv.classList.add('d-none');
+
+      if (value === 'raise-ticket') {
+        // Redirect to the ticket submission page with order_id
+        const url = "{% url 'ticket' %}" + {% if order_id %} "?order_id={{ order_id }}" {% else %} "" {% endif %};
+        window.location.href = url;
+      } else if (value) {
+        responseDiv.classList.remove('d-none');
+        switch (value) {
+          case 'not-received':
+            responseText.textContent = getReplyMessage("It has been a while since you placed this order.");
+            break;
+          case 'missing-items':
+            responseText.textContent = getReplyMessage("We’re sorry to hear about the issue with your order regarding missing or incorrect items.");
+            break;
+          case 'food-quality':
+            responseText.textContent = getReplyMessage("We apologize for the inconvenience regarding the food taste, quality, or quantity.");
+            break;
+          case 'packaging':
+            responseText.textContent = getReplyMessage("We’re sorry for the packaging or spillage issue with your order.");
+            break;
+          default:
+            responseText.textContent = "";
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Order History - Foodzz{% endblock %}
+
+{% block content %}
+<section class="py-8 bg-orange-50 min-h-screen">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-bold text-orange-600 mb-8">Order History</h1>
+        {% for order in orders_details %}
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6 border-l-4 border-orange-500 transition-all hover:shadow-xl">
+                <!-- Order Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800">Order ID: {{ order.order_id }}</h3>
+                        <p class="text-gray-600">
+                            {{ order.created_at|date:"F j, Y, g:i a" }} | Status: 
+                            <span class="font-medium {% if order.status == 'Delivered' %}text-green-600{% else %}text-orange-600{% endif %}">{{ order.status }}</span>
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <p class="text-orange-600 font-bold text-lg">₹{{ order.calculate_total|floatformat:2 }}</p>
+                        <a href="{% url 'support_home' order_id=order.order_id %}" class="text-orange-600 hover:text-orange-800" title="Contact Support">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Order Items -->
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-3 border-b border-orange-200 pb-1">Items</h2>
+                    {% for item in order.order_items.all %}
+                        <div class="flex items-center justify-between border-b border-gray-100 py-3">
+                            <div class="flex items-center">
+                                <span class="text-orange-500 mr-3">🍴</span>
+                                <div>
+                                    <p class="font-medium text-gray-800">{{ item.menu_item.name }}</p>
+                                    <p class="text-sm text-gray-600">Quantity: {{ item.quantity }}</p>
+                                </div>
+                            </div>
+                            <p class="text-orange-600 font-medium">₹{{ item.price|multiply:item.quantity|floatformat:2 }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-gray-600">No items in this order.</p>
+                    {% endfor %}
+                </div>
+
+                <!-- Bill Details -->
+                <div class="bg-orange-50 p-4 rounded-lg mb-4">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-3 border-b border-orange-200 pb-1">Bill Details</h2>
+                    <div class="text-gray-700 space-y-2">
+                        <div class="flex justify-between">
+                            <span>Subtotal</span>
+                            <span>₹{{ order.calculate_subtotal|floatformat:2 }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>GST (10%)</span>
+                            <span>₹{{ order.calculate_gst|floatformat:2 }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Platform Fee</span>
+                            <span>₹5.00</span>
+                        </div>
+                        {% if order.donation_amount > 0 %}
+                        <div class="flex justify-between">
+                            <span>Donation (Feeding India)</span>
+                            <span>₹{{ order.donation_amount|floatformat:2 }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="flex justify-between font-bold text-gray-800 border-t border-orange-200 pt-2">
+                            <span>Total</span>
+                            <span>₹{{ order.calculate_total|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Details -->
+                <div class="text-gray-600 space-y-1">
+                    <p><span class="font-medium">Payment Method:</span> {{ order.payment_method|default:"Not specified" }}</p>
+                    <p><span class="font-medium">Delivery Address:</span> {{ order.address|default:"Not specified" }}</p>
+                    <p><span class="font-medium">Contact Number:</span> {{ order.contact_number|default:"Not specified" }}</p>
+                    {% if order.delivery_instructions %}
+                    <p><span class="font-medium">Delivery Instructions:</span> {{ order.delivery_instructions }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="text-center py-10">
+                <p class="text-gray-600 text-lg">You have no orders yet.</p>
+                <a href="{% url 'restaurant_list_view' %}" class="inline-block mt-4 bg-orange-600 text-white font-semibold py-2 px-6 rounded-md hover:bg-orange-700 transition-all">Start Ordering</a>
+            </div>
+        {% endfor %}
+
+        <!-- Pagination Links -->
+        {% if orders_details %}
+        <div class="mt-8 flex justify-between">
+            {% if orders_details.has_previous %}
+                <a href="?page={{ orders_details.previous_page_number }}" class="text-orange-600 font-semibold hover:underline">Previous</a>
+            {% else %}
+                <span class="text-gray-400">Previous</span>
+            {% endif %}
+            {% if orders_details.has_next %}
+                <a href="?page={{ orders_details.next_page_number }}" class="text-orange-600 font-semibold hover:underline">Next</a>
+            {% else %}
+                <span class="text-gray-400">Next</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

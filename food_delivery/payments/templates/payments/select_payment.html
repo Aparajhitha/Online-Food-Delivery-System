@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Payment Method - Foodzz</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        .custom-shadow {
+            box-shadow: 0.5rem 0.5rem ,rgba(245, 137, 5, 0.69); -0.5rem -0.5rem  
+        }
+        .custom-shadow:hover {
+            box-shadow: 0.5rem 0.5rem ,rgba(245, 137, 5, 0.69); -0.5rem -0.5rem  
+        }
+        .orange-button {
+            background-color: #ff6600;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .orange-button:hover {
+            background-color: #e65c00;
+            box-shadow:box-shadow: 0.5rem 0.5rem ,rgba(245, 137, 5, 0.69); -0.5rem -0.5rem  
+        }
+        body
+        {
+            background-color: #FFDBBB;
+        }
+    </style>
+</head>
+<body class="bg-orange-50 min-h-screen"> <!-- Light orange background -->
+    <section class="py-10">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Order Summary Card -->
+            <div class="bg-white p-6 rounded-xl border border-orange-200 mb-6 custom-shadow transition-shadow duration-300">
+                <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+                    <div class="flex items-center">
+                        <i class="fas fa-receipt text-orange-600 mr-3 text-xl"></i>
+                        <h2 class="text-xl font-semibold text-gray-800">Order Summary</h2>
+                    </div>
+                </div>
+                <div class="space-y-2 text-gray-700">
+                    <p><strong>Order ID:</strong> {{ order.order_id }}</p>
+                    <p><strong>Total Amount:</strong> <span class="text-orange-600 font-bold">₹{{ order.total_price|floatformat:2|default:"0.00" }}</span></p>
+                </div>
+            </div>
+
+            <!-- Payment Method Selection -->
+            <div class="bg-white p-6 rounded-xl border border-orange-200 custom-shadow transition-shadow duration-300">
+                <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+                    <div class="flex items-center">
+                        <i class="fas fa-wallet text-orange-600 mr-3 text-xl"></i>
+                        <h2 class="text-xl font-semibold text-gray-800">Choose Payment Method</h2>
+                    </div>
+                </div>
+                <form id="payment-form" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-6">
+                        <label for="payment_method" class="block text-gray-800 font-semibold mb-2">Payment Method</label>
+                        <div class="relative">
+                            <select name="payment_method" id="payment_method" class="w-full p-3 border border-orange-300 rounded-lg text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 appearance-none transition duration-200 hover:shadow-md">
+                                <option value="UPI" {% if payment_method == "UPI" %}selected{% endif %}>UPI</option>
+                                <option value="Card" {% if payment_method == "Card" %}selected{% endif %}>Credit/Debit Card</option>
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                        </div>
+
+                        <!-- Payment Method Icons -->
+                        <div class="mt-4 flex space-x-6">
+                            <div class="flex items-center">
+                                <i class="fas fa-mobile-alt text-orange-600 mr-2 text-lg"></i>
+                                <span class="text-gray-700">UPI (Google Pay, PhonePe, etc.)</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-credit-card text-orange-600 mr-2 text-lg"></i>
+                                <span class="text-gray-700">Credit/Debit Card</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="proceed-button" class="w-full orange-button px-6 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl">
+                        Proceed to Payment <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.getElementById('payment-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const paymentMethod = document.getElementById('payment_method').value;
+            const orderId = '{{ order.order_id }}';
+
+            console.log("Selected Payment Method:", paymentMethod);
+
+            if (paymentMethod === 'UPI') {
+                window.location.href = '{% url "initiate_payment" order.order_id %}';
+            } else if (paymentMethod === 'Card') {
+                window.location.href = '{% url "card_payment" order.order_id %}';
+            }
+        });
+    </script>
+
+</body>
+</html>

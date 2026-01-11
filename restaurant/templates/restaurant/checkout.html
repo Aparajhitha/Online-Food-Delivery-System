@@ -1,0 +1,232 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Checkout - Foodzz{% endblock %}
+
+{% block content %}
+<section class="py-8 bg-white min-h-screen">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="flex items-center mb-6">
+            <a href="{% url 'cart_view' %}" class="text-gray-600 hover:text-gray-800">
+                <i class="fas fa-arrow-left text-xl"></i>
+            </a>
+            <h1 class="text-2xl font-bold text-gray-800 ml-4">Checkout</h1>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="bg-red-100 text-red-700 p-4 rounded-md mb-4">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Cart Items -->
+        {% if cart_items %}
+            <div class="mb-6">
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">Order Summary</h2>
+                {% for item in cart_items %}
+                    <div class="flex items-center border-b py-2">
+                        <img src="{{ item.menu_item.image.url|default:'/static/restaurant/images/placeholder.png' }}" alt="{{ item.menu_item.name }}" class="w-16 h-16 object-cover rounded-md mr-4">
+                        <div>
+                            <p class="font-semibold">{{ item.menu_item.name }}</p>
+                            <p>Quantity: {{ item.quantity }}</p>
+                            <p class="text-orange-600">
+                                {% if item.total_price and item.total_price > 0 %}
+                                    ₹{{ item.total_price|floatformat:2 }}
+                                {% else %}
+                                    Price unavailable
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-600 mb-6">Your cart is empty.</p>
+            <a href="{% url 'restaurant_list' %}" class="text-orange-600 hover:underline">Continue Shopping</a>
+        {% endif %}
+
+        <!-- Special Offer Section -->
+        <div class="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-6 flex items-center justify-between">
+            <div class="flex items-center">
+                <img src="{% static 'restaurant/images/offer_icon.jpeg' %}" alt="Offer Icon" class="w-12 h-12 mr-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Special Offer for You</h3>
+                    <p class="text-gray-600">Get a Free Dessert on Orders Above ₹1000!</p>
+                    <p class="text-sm text-gray-500">Claim gift after order is placed</p>
+                </div>
+            </div>
+            <button class="bg-orange-500 text-white px-4 py-1 rounded-full font-semibold hover:bg-orange-600">
+                ADDED FREE
+            </button>
+        </div>
+
+        <!-- Delivery Details Form -->
+        {% if cart_items %}
+            <div class="mb-6">
+                <div class="flex items-center justify-between border-b border-gray-200 pb-2 mb-4">
+                    <div class="flex items-center">
+                        <i class="fas fa-clock text-orange-500 mr-2"></i>
+                        <h2 class="text-lg font-semibold text-gray-800">Delivery in 40-45 mins</h2>
+                    </div>
+                </div>
+
+                <!-- Delivery Form -->
+                <form method="POST" action="{% url 'checkout' %}" id="checkout-form">
+                    {% csrf_token %}
+                    <!-- Delivery Address -->
+                    <div class="mb-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-home text-orange-500 mr-2"></i>
+                            <label for="address" class="text-gray-800 font-semibold">Delivery Address</label>
+                        </div>
+                        <input type="text" name="address" id="address" value="{{ delivery_address|default:'No. 8, 9th Avenue, Sivasakthi Nagar, A sector' }}" class="mt-2 w-full border border-gray-300 rounded-lg p-2 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                    </div>
+
+                    <!-- Contact Info -->
+                    <div class="mb-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-phone text-orange-500 mr-2"></i>
+                            <label for="contact_number" class="text-gray-800 font-semibold">Contact Number</label>
+                        </div>
+                        <input type="text" name="contact_number" id="contact_number" value="{{ contact_number|default:'Vani Gopi, +91-9884775849' }}" class="mt-2 w-full border border-gray-300 rounded-lg p-2 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+                    </div>
+
+                    <!-- Delivery Instructions -->
+                    <div class="mb-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-sticky-note text-orange-500 mr-2"></i>
+                            <label for="delivery_instructions" class="text-gray-800 font-semibold">Delivery Instructions (Optional)</label>
+                        </div>
+                        <textarea name="delivery_instructions" id="delivery_instructions" class="mt-2 w-full border border-gray-300 rounded-lg p-2 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500" rows="3" placeholder="e.g., Leave at the gate, call on arrival"></textarea>
+                    </div>
+
+                    <!-- Total Bill -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between border-b border-gray-200 pb-2 mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-receipt text-orange-500 mr-2"></i>
+                                <h2 class="text-lg font-semibold text-gray-800">Total Bill ₹{{ total_price|floatformat:0 }}</h2>
+                            </div>
+                        </div>
+                        <div class="text-gray-600 space-y-2">
+                            <div class="flex justify-between">
+                                <span>Subtotal</span>
+                                <span>₹{{ subtotal|floatformat:0 }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>GST (10%)</span>
+                                <span>₹{{ gst|floatformat:0 }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Platform Fee</span>
+                                <span>₹{{ platform_fee|floatformat:0 }}</span>
+                            </div>
+                            {% if donation_added %}
+                            <div class="flex justify-between">
+                                <span>Donation (Feeding India)</span>
+                                <span>₹{{ donation_amount|floatformat:0 }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="flex justify-between font-semibold text-gray-800">
+                                <span>Total</span>
+                                <span id="total-price">₹{{ total_price|floatformat:0 }}</span>
+                            </div>
+                            <p class="text-sm text-gray-500">Incl. taxes and charges</p>
+                        </div>
+                    </div>
+
+                    <!-- Donation Section -->
+                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-6 flex items-center justify-between">
+                        <div class="flex items-center">
+                            <img src="{% static 'restaurant/images/donation.jpeg' %}" alt="Donation Image" class="w-16 h-16 rounded-lg mr-4">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800">Let's Serve a Brighter Future</h3>
+                                <p class="text-gray-600 text-sm">Through nutritious meals, you can empower young minds for greatness</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-gray-800 font-semibold mr-2">₹4</span>
+                            <button type="button" class="bg-orange-500 text-white px-4 py-1 rounded-full font-semibold hover:bg-orange-600" id="donate-button">
+                                {% if donation_added %}Added{% else %}Add{% endif %}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between border-b border-gray-200 pb-2 mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-wallet text-orange-500 mr-2"></i>
+                                <h2 class="text-lg font-semibold text-gray-800">Select Payment Method</h2>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between py-2">
+                            <div class="flex items-center">
+                                <img src="{% static 'restaurant/images/payment.png' %}" alt="Payment Icon" class="w-8 h-8 mr-2">
+                                <p class="text-gray-800">Choose Payment Option</p>
+                            </div>
+                            <select name="selected_payment_method" id="payment-method" class="border border-gray-300 rounded-lg p-2 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="Cash on Delivery" {% if selected_payment_method == "Cash on Delivery" %}selected{% endif %}>Cash on Delivery</option>
+                                <option value="Credit/Debit Card" {% if selected_payment_method == "Credit/Debit Card" %}selected{% endif %}>Credit/Debit Card</option>
+                                <option value="UPI" {% if selected_payment_method == "UPI" %}selected{% endif %}>UPI</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Place Order Button -->
+                    <div class="flex items-center justify-between bg-orange-500 text-white p-4 rounded-lg">
+                        <div>
+                            <p class="text-sm" id="payment-method-display">Payment Method: {{ selected_payment_method|default:"Cash on Delivery" }}</p>
+                            <p class="text-lg font-semibold">₹{{ total_price|floatformat:0 }} TOTAL</p>
+                        </div>
+                        <div>
+                            <input type="hidden" name="donation_added" id="donation-added-input" value="{% if donation_added %}true{% else %}false{% endif %}">
+                            <button type="submit" class="bg-white text-orange-500 px-6 py-2 rounded-lg font-semibold hover:bg-gray-100 flex items-center">
+                                Place Order <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+document.getElementById('donate-button').addEventListener('click', function() {
+    const button = this;
+    const totalElement = document.getElementById('total-price');
+    let total = parseFloat(totalElement.textContent.replace('₹', ''));
+    const donationInput = document.getElementById('donation-added-input');
+    if (button.textContent === 'Add') {
+        button.textContent = 'Added';
+        total += 4;
+        donationInput.value = 'true';
+    } else {
+        button.textContent = 'Add';
+        total -= 4;
+        donationInput.value = 'false';
+    }
+    totalElement.textContent = `₹${total.toFixed(0)}`;
+});
+
+document.getElementById('payment-method').addEventListener('change', function() {
+    const selectedMethod = this.value;
+    document.getElementById('payment-method-display').textContent = `Payment Method: ${selectedMethod}`;
+});
+
+document.getElementById('checkout-form').addEventListener('submit', function(e) {
+    const contactNumber = document.getElementById('contact_number').value;
+    const phoneRegex = /^\+91-[0-9]{10}$/;
+    const contactWithNameRegex = /^[A-Za-z\s]+,\s*\+91-[0-9]{10}$/;
+    if (!phoneRegex.test(contactNumber) && !contactWithNameRegex.test(contactNumber)) {
+        e.preventDefault();
+        alert('Please enter a valid contact number (e.g., Vani Gopi, +91-9876543210 or +91-9876543210)');
+    }
+});
+</script>
+{% endblock %}

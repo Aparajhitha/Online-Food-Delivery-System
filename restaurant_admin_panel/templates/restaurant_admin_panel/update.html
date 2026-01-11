@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Update Item</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6fdfb;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            background-color: #ff6600;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .form-box {
+            max-width: 500px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #ff6600;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+        }
+        input, textarea, select, input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        input[type="checkbox"] {
+            width: auto;
+        }
+        button {
+            background-color: #ff6600;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="header"><h1>Update Food Item</h1></div>
+    <div class="form-box">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="item_id">Select Item:</label>
+                <select id="item_id" name="item_id" required>
+                    {% for item in menu_items %}
+                        <option value="{{ item.id }}">{{ item.name }} - ₹{{ item.price }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="new_description">New Description:</label>
+                <textarea id="new_description" name="new_description" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="new_price">New Price:</label>
+                <input type="number" step="0.01" id="new_price" name="new_price" required>
+            </div>
+            <div class="form-group">
+                <label for="available">Available:</label>
+                <input type="checkbox" id="available" name="available" checked>
+            </div>
+            <div class="form-group">
+                <label for="image">New Image:</label>
+                <input type="file" id="image" name="image" accept="image/*">
+            </div>
+            <button type="submit">Update Item</button>
+        </form>
+        <a href="{% url 'restaurant_admin:admin_dashboard' %}">Back to Dashboard</a>
+    </div>
+</body>
+</html>

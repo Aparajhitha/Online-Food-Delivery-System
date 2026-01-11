@@ -1,0 +1,376 @@
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f9f9f9;  /* Light background color */
+    color: #333;  /* Dark text color for contrast */
+}
+
+h1 {
+    text-align: center;
+    color: #FF5722;  /* Patel orange color */
+    margin: 20px 0;
+    font-size: 2.5em;  /* Larger font size for the heading */
+}
+
+h2 {
+    color: #FF5722;  /* Patel orange color for headings */
+}
+
+.restaurant-container {
+    display: flex;
+    flex-wrap: wrap;  /* Allow cards to wrap to the next line */
+    justify-content: center;  /* Center the cards */
+    padding: 20px;
+}
+
+.restaurant-card {
+    background-color: #ffffff;  /* White background for items */
+    border: 1px solid #FF5722;  /* Patel orange border */
+    border-radius: 15px;  /* Rounded corners */
+    padding: 20px;
+    margin: 15px;  /* Space between items */
+    width: 250px;  /* Fixed width for cards */
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);  /* Enhanced shadow for depth */
+    transition: transform 0.3s, box-shadow 0.3s;  /* Smooth transition for hover effect */
+}
+
+.restaurant-card:hover {
+    transform: translateY(-5px);  /* Slightly lift the card on hover */
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);  /* Increase shadow on hover */
+}
+
+.restaurant-image {
+    width: 100%;  /* Full width for images */
+    height: 150px;  /* Fixed height for images */
+    border-radius: 10px;  /* Rounded corners for images */
+    object-fit: cover;  /* Ensure the image covers the area */
+    margin-bottom: 10px;  /* Space below the image */
+}
+
+.cuisine {
+    font-weight: bold;  /* Bold cuisine text */
+    color: #FF5722;  /* Patel orange color for cuisine */
+}
+
+.opening-hours {
+    color: #666;  /* Gray color for opening hours */
+}
+
+.view-menu-button {
+    display: inline-block;  /* Make the button an inline block */
+    background-color: #FF5722;  /* Patel orange button */
+    color: white;  /* White text */
+    text-align: center;  /* Center text */
+    padding: 10px 15px;  /* Padding for button */
+    border-radius: 5px;  /* Rounded corners */
+    text-decoration: none;  /* Remove underline */
+    transition: background-color 0.3s, transform 0.3s;  /* Smooth transition */
+}
+
+.view-menu-button:hover {
+    background-color: #E64A19;  /* Darker orange on hover */
+    transform: scale(1.05);  /* Slightly enlarge button on hover */
+}
+
+.menu-container {
+    display: flex;
+    flex-direction: column;  /* Stack items vertically */
+    align-items: center;  /* Center items */
+    padding: 20px;
+    max-width: 1000px;  /* Limit container width for responsiveness */
+    margin: 0 auto;  /* Center the container */
+}
+
+.menu-container .menu-item {
+    display: flex !important;  /* Use flexbox for horizontal layout */
+    align-items: center;  /* Center items vertically */
+    background-color: #ffffff;  /* White background for items */
+    border: 2px solid #FF5722 !important;  /* Thicker Patel orange border */
+    border-radius: 15px !important;  /* Rounded corners */
+    padding: 20px;
+    margin: 15px 0;  /* Space between items */
+    width: 90%;  /* Set a width for the item */
+    max-width: 800px;  /* Prevent overly wide items */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1) !important;  /* Subtle shadow for depth */
+    transition: transform 0.3s, box-shadow 0.3s;  /* Smooth transition for hover effect */
+}
+
+.menu-container .menu-item:hover {
+    transform: scale(1.03);  /* Slightly enlarge the item on hover */
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);  /* Increase shadow on hover */
+}
+
+.menu-container .menu-item .menu-item-image {
+    width: 120px;  /* Fixed width for images */
+    height: 120px;  /* Fixed height for images */
+    border-radius: 10px;  /* Rounded corners for images */
+    object-fit: cover;  /* Ensure the image covers the area */
+    margin-right: 20px;  /* Space between image and text */
+    transition: transform 0.3s;  /* Smooth transition for image on hover */
+}
+
+.menu-container .menu-item:hover .menu-item-image {
+    transform: scale(1.1);  /* Enlarge image on hover */
+}
+
+.menu-container .menu-item .menu-item-details {
+    flex-grow: 1;  /* Allow details to take available space */
+}
+
+.menu-container .menu-item .menu-item-details h2 {
+    font-size: 1.5em;  /* Larger font size for item name */
+    color: #333;  /* Dark text color */
+    margin: 0;  /* Remove default margin */
+}
+
+.menu-container .menu-item .description {
+    font-size: 0.95em;  /* Slightly larger font for description */
+    color: #666;  /* Gray color for description */
+    margin: 5px 0;  /* Space above and below description */
+}
+
+.menu-container .menu-item .price {
+    font-weight: bold;  /* Bold price */
+    font-size: 1.1em;  /* Slightly larger font size for price */
+    color: #FF5722;  /* Patel orange color for price */
+    margin: 10px 0;  /* Space above and below price */
+}
+
+.menu-container .menu-item .add-button {
+    background-color: #FF5722 !important;  /* Patel orange button */
+    color: white !important;  /* White text */
+    border: none;  /* Remove default border */
+    border-radius: 5px !important;  /* Rounded corners */
+    padding: 12px 24px;  /* Larger padding for visibility */
+    cursor: pointer;  /* Pointer cursor on hover */
+    font-size: 1.1em;  /* Slightly larger font size for button */
+    transition: background-color 0.3s, transform 0.3s;  /* Smooth transition */
+}
+
+.menu-container .menu-item .add-button:hover {
+    background-color: #E64A19 !important;  /* Darker orange on hover */
+    transform: scale(1.05);  /* Slightly enlarge button on hover */
+}
+
+.cart-container {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #ffffff;  /* White background for the cart */
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    border: 2px solid #FF5722;  /* Patel orange border */
+    border-radius: 15px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.cart-item:hover {
+    transform: scale(1.02);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+.cart-item img {
+    width: 120px;  /* Consistent with checkout-item */
+    height: 120px;
+    border-radius: 10px;
+    object-fit: cover;
+    margin-right: 20px;
+}
+
+.cart-item-details {
+    flex-grow: 1;
+}
+
+.cart-item-details h3 {
+    font-size: 1.8em;
+    color: #333;
+    margin: 0;
+}
+
+.cart-item-details p {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #FF5722;
+    margin: 10px 0;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.quantity-controls button {
+    background-color: #FF5722;
+    color: white;
+    border: none;
+    border-radius: 50%;  /* Circular buttons */
+    width: 40px;
+    height: 40px;
+    font-size: 1.4em;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s;
+}
+
+.quantity-controls button:hover {
+    background-color: #E64A19;
+    transform: scale(1.1);
+}
+
+.quantity-controls span {
+    font-size: 1.4em;  /* Larger quantity text */
+    color: #333;
+    min-width: 30px;
+    text-align: center;
+}
+
+.cart-total {
+    margin-top: 20px;
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    text-align: right;
+    border: 1px solid #FF5722;
+}
+
+.cart-total p {
+    font-size: 1.4em;  /* Larger font for totals */
+    color: #333;
+    margin: 8px 0;
+}
+
+.cart-total #total-price, .cart-total #gst, .cart-total #total-with-gst {
+    font-weight: bold;
+    color: #FF5722;
+}
+
+.checkout-button {
+    display: inline-block;
+    background-color: #FF5722;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 1.1em;
+    margin-top: 20px;
+    transition: background-color 0.3s, transform 0.3s;
+}
+
+.checkout-button:hover {
+    background-color: #E64A19;
+    transform: scale(1.05);
+}
+
+.empty-cart {
+    text-align: center;
+    font-size: 1.2em;
+    color: #666;
+}
+
+.checkout-container {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.checkout-container .checkout-item {
+    display: flex !important;  /* Ensure horizontal layout */
+    align-items: center;
+    background-color: #ffffff;
+    border: 2px solid #FF5722 !important;
+    border-radius: 15px !important;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2) !important;
+    transition: transform 0.3s, box-shadow 0.3s;
+    outline: 1px dashed red;  /* Temporary debug outline */
+}
+
+.checkout-container .checkout-item:hover {
+    transform: scale(1.02);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+.checkout-container .checkout-item img {
+    width: 120px;  /* Larger images */
+    height: 120px;
+    border-radius: 10px;
+    object-fit: cover;
+    margin-right: 20px;
+}
+
+.checkout-container .checkout-item img:not([src]) {
+    background-color: #f0f0f0;  /* Fallback for missing images */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 0.9em;
+    text-align: center;
+}
+
+.checkout-container .checkout-item .checkout-item-details {
+    flex-grow: 1;
+}
+
+.checkout-container .checkout-item .checkout-item-details h2 {
+    font-size: 1.8em;  /* Larger item names */
+    color: #333;
+    margin: 0;
+}
+
+.checkout-container .checkout-item .checkout-item-details p {
+    font-size: 1.5em;  /* Larger price */
+    font-weight: bold;
+    color: #FF5722;
+    margin: 10px 0;
+}
+
+.place-order-button {
+    display: inline-block;
+    background-color: #FF5722;
+    color: white;
+    padding: 15px 40px;  /* Larger button */
+    border-radius: 8px;  /* Softer corners */
+    text-decoration: none;
+    font-size: 1.3em;  /* Larger text */
+    font-weight: bold;
+    margin: 20px auto;
+    display: block;
+    text-align: center;
+    transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.place-order-button:hover {
+    background-color: #E64A19;
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+#cart-count {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #FF5722;
+    color: white;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2em;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}

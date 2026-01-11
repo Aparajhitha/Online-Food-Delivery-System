@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Card Payment - Foodzz</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+  <script src="https://js.stripe.com/v3/"></script>
+  
+</head>
+<body class="bg-orange-50 min-h-screen flex items-center justify-center">
+
+  <div class="max-w-md w-full mx-auto p-6 bg-white rounded-xl border border-orange-200 custom-shadow transition-shadow duration-300">
+    
+    <div class="flex items-center mb-6">
+      <a href="{% url 'select_payment' %}" class="text-orange-600 hover:text-orange-700 transition-all">
+        <i class="fas fa-arrow-left text-xl"></i>
+      </a>
+      <h1 class="text-2xl font-bold text-orange-600 ml-4">Card Payment</h1>
+    </div>
+
+    <form id="card-payment-form" method="POST">
+      {% csrf_token %}
+
+      <div class="mb-4">
+        <label for="payment_method" class="block text-gray-800 font-semibold mb-2">Payment Method</label>
+        <select name="payment_method" id="payment_method" class="w-full p-3 border border-orange-300 rounded-lg text-gray-600 bg-gray-100 cursor-not-allowed" disabled>
+          <option value="Card" selected>Card</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label for="full_name" class="block text-gray-800 font-semibold mb-2">Full Name</label>
+        <input type="text" id="full_name" name="full_name" value="John Doe" class="w-full p-3 border border-orange-300 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+      </div>
+
+      <div class="mb-4">
+        <label for="email" class="block text-gray-800 font-semibold mb-2">Email</label>
+        <input type="email" id="email" name="email" value="john@example.com" class="w-full p-3 border border-orange-300 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+      </div>
+
+      <div class="mb-4">
+        <label for="card-element" class="block text-gray-800 font-semibold mb-2">Card Number</label>
+        <div id="card-element" class="w-full p-3 border border-orange-300 rounded-lg bg-white"></div>
+        <div id="card-errors" class="text-red-500 mt-2"></div>
+      </div>
+
+      <div class="flex mb-6 space-x-4">
+        <div class="w-1/2">
+          <label for="exp-date" class="block text-gray-800 font-semibold mb-2">Expiry Date (MM/YY)</label>
+          <input type="text" id="exp-date" name="exp_date" placeholder="MM/YY" class="w-full p-3 border border-orange-300 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+        </div>
+        <div class="w-1/2">
+          <label for="cvv" class="block text-gray-800 font-semibold mb-2">CVV</label>
+          <input type="text" id="cvv" name="cvv" placeholder="123" class="w-full p-3 border border-orange-300 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500" required>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full orange-button px-6 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl">
+        Pay <i class="fas fa-credit-card ml-2"></i>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    const stripe = Stripe('{{ stripe_publishable_key }}');
+    const elements = stripe.elements();
+    const cardElement = elements.create('card');
+    cardElement.mount('#card-element');
+
+    const form = document.getElementById('card-payment-form');
+    const cardErrors = document.getElementById('card-errors');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const { paymentMethod, error } = await stripe.createPaymentMethod({
+        type: 'card',
+        card: cardElement,
+        billing_details: {
+          name: document.getElementById('full_name').value,
+          email: document.getElementById('email').value,
+        },
+      });
+
+      if (error) {
+        cardErrors.textContent = error.message;
+      } else {
+        const response = await fetch('/payments/create_checkout_session/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}',
+          },
+          body: JSON.stringify({
+            payment_method_id: paymentMethod.id,
+            order_id: '{{ order.order_id }}',
+          }),
+        });
+
+        const data = await response.json();
+        if (data.error) {
+          cardErrors.textContent = data.error;
+        } else {
+          stripe.redirectToCheckout({ sessionId: data.sessionId });
+        }
+      }
+    });
+  </script>
+</body>
+</html>

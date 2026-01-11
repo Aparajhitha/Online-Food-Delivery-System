@@ -1,0 +1,44 @@
+<!-- templates/restaurant/contact.html -->
+{% extends 'restaurant/base.html' %}
+
+{% block title %}Contact Us{% endblock %}
+
+{% block content %}
+<div class="contact-container">
+    <h1>Contact Us</h1>
+    <p>If you have any questions or feedback, feel free to reach out using the form below, or contact us directly.</p>
+
+    <div class="contact-info">
+        <p><strong>Email:</strong> support@yourfoodsite.com</p>
+        <p><strong>Phone:</strong> +91-12345-67890</p>
+        <p><strong>Address:</strong> 123 Food Street, Flavor Town, India</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div>
+            <label for="name">Your Name:</label><br>
+            <input type="text" id="name" name="name" required>
+        </div>
+
+        <div>
+            <label for="email">Your Email:</label><br>
+            <input type="email" id="email" name="email" required>
+        </div>
+
+        <div>
+            <label for="message">Your Message:</label><br>
+            <textarea id="message" name="message" rows="5" required></textarea>
+        </div>
+
+        <button type="submit">Send Message</button>
+    </form>
+
+    <!-- Optional: Add a Google Maps iframe here -->
+    <!-- 
+    <div class="map">
+        <iframe src="YOUR_GOOGLE_MAPS_LINK_HERE" width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+    -->
+</div>
+{% endblock %}

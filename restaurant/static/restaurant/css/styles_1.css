@@ -1,0 +1,91 @@
+/* restaurant/static/restaurant/css/styles.css */
+
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f9f9f9;  /* Light background color */
+    color: #333;  /* Dark text color for contrast */
+}
+
+h1 {
+    text-align: center;
+    color: #FF5722;  /* Patel orange color */
+    margin: 20px 0;
+    font-size: 2.5em;  /* Larger font size for the heading */
+}
+
+.menu-container {
+    display: flex;
+    flex-direction: column;  /* Stack items vertically */
+    align-items: center;  /* Center items */
+    padding: 20px;
+}
+
+.menu-item {
+    display: flex;  /* Use flexbox for horizontal layout */
+    align-items: center;  /* Center items vertically */
+    background-color: #ffffff;  /* White background for items */
+    border: 1px solid #FF5722;  /* Patel orange border */
+    border-radius: 15px;  /* Rounded corners */
+    padding: 20px;
+    margin: 15px 0;  /* Space between items */
+    width: 90%;  /* Set a width for the item */
+    transition: transform 0.3s, box-shadow 0.3s;  /* Smooth transition for hover effect */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);  /* Subtle shadow for depth */
+}
+
+.menu-item:hover {
+    transform: scale(1.03);  /* Slightly enlarge the item on hover */
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);  /* Increase shadow on hover */
+}
+
+.menu-item-image {
+    width: 120px;  /* Fixed width for images */
+    height: 120px;  /* Fixed height for images */
+    border-radius: 10px;  /* Rounded corners for images */
+    object-fit: cover;  /* Ensure the image covers the area */
+    margin-right: 20px;  /* Space between image and text */
+    transition: transform 0.3s;  /* Smooth transition for image on hover */
+}
+
+.menu-item:hover .menu-item-image {
+    transform: scale(1.1);  /* Enlarge image on hover */
+}
+
+.menu-item-details {
+    flex-grow: 1;  /* Allow details to take available space */
+}
+
+.menu-item-details h2 {
+    font-size: 1.5em;  /* Larger font size for item name */
+    color: #333;  /* Dark text color */
+    margin: 0;  /* Remove default margin */
+}
+
+.description {
+    font-size: 0.95em;  /* Slightly larger font for description */
+    color: #666;  /* Gray color for description */
+    margin: 5px 0;  /* Space above and below description */
+}
+
+.price {
+    font-weight: bold;  /* Bold price */
+    font-size: 1.1em;  /* Slightly larger font size for price */
+    color: #FF5722;  /* Patel orange color for price */
+    margin: 10px 0;  /* Space above and below price */
+}
+
+.add-button {
+    background-color: #FF5722;  /* Patel orange button */
+    color: white;  /* White text */
+    border: none;  /* Remove default border */
+    border-radius: 5px;  /* Rounded corners */
+    padding: 10px 20px;  /* Padding for button */
+    cursor: pointer;  /* Pointer cursor on hover */
+    font-size: 1em;  /* Font size for button */
+    transition: background-color 0.3s, transform 0.3s;  /* Smooth transition */
+}
+
+.add-button:hover {
+    background-color: #E64A19;  /* Darker orange on hover */
+    transform: scale(1.05);  /* Slightly enlarge button on hover */
+}

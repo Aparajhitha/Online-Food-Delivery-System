@@ -1,0 +1,60 @@
+{% extends 'restaurant/base.html' %}
+
+{% block title %}Register - Foodzz{% endblock %}
+
+{% block content %}
+    <!-- Header with User Icon -->
+    <header class="bg-orange-500 text-white py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Create Your Account</h1>
+            <div>
+                <i class="fas fa-user-circle text-3xl"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Registration Form -->
+    <section class="py-16 bg-white">
+        <div class="max-w-md mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-gray-100 p-8 rounded-lg shadow-md">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">Join FoodieExpress</h2>
+                {% if form.errors %}
+                    <div class="bg-red-100 text-red-700 p-4 rounded-md mb-4">
+                        <p>Please correct the errors below:</p>
+                        <ul>
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li>{{ field.label }}: {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                <form method="post" action="{% url 'register' %}">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label for="{{ form.username.id_for_label }}" class="block text-gray-700 font-medium mb-2">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="mb-4">
+                        <label for="{{ form.email.id_for_label }}" class="block text-gray-700 font-medium mb-2">Email</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="mb-4">
+                        <label for="{{ form.password1.id_for_label }}" class="block text-gray-700 font-medium mb-2">Password</label>
+                        {{ form.password1 }}
+                    </div>
+                    <div class="mb-6">
+                        <label for="{{ form.password2.id_for_label }}" class="block text-gray-700 font-medium mb-2">Confirm Password</label>
+                        {{ form.password2 }}
+                    </div>
+                    <button type="submit" class="w-full bg-orange-500 text-white py-2 rounded-md font-semibold hover:bg-orange-600 transition">Register</button>
+                </form>
+                <p class="mt-4 text-center text-gray-600">Already have an account? <a href="{% url 'login' %}" class="text-orange-500 hover:underline">Log in</a></p>
+            </div>
+        </div>
+    </section>
+{% endblock %}

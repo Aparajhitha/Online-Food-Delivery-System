@@ -1,0 +1,139 @@
+{% extends 'restaurant/base.html' %}
+
+{% block title %}About Us - QuickBite{% endblock %}
+
+{% block content %}
+    <style>
+        .about-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            font-family: 'Segoe UI', sans-serif;
+            color: #333;
+            line-height: 1.8;
+            background-color: #fdfdfd;
+        }
+
+        .about-container h1 {
+            font-size: 2.5rem;
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .about-container h2 {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-top: 30px;
+            border-left: 5px solid #e74c3c;
+            padding-left: 10px;
+        }
+
+        .about-container p {
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+        }
+
+        .about-container ul {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 20px;
+        }
+
+        .about-container ul li {
+            background-color: #f8f8f8;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #e74c3c;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .about-container em {
+            display: block;
+            margin-top: 40px;
+            font-size: 1.2rem;
+            color: #555;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* FAQ Styles */
+        .faq-section {
+            margin-top: 40px;
+        }
+
+        .faq-question {
+            background-color: #e74c3c; /* Matches About Us color scheme */
+            color: white;
+            padding: 10px;
+            margin: 5px 0;
+            cursor: pointer;
+            font-weight: bold;
+            border: 1px solid #c0392b;
+            border-radius: 5px;
+        }
+
+        .faq-answer {
+            display: none;
+            background-color: #fcecea; /* Light red to complement About Us */
+            padding: 10px;
+            border-left: 5px solid #e74c3c;
+            border-radius: 0 0 5px 5px;
+            margin-bottom: 10px;
+        }
+    </style>
+
+    <div class="about-container">
+        <h1>About Foodzz</h1>
+
+        <p><strong>Foodzz</strong> is not just a food delivery service — it's your shortcut to delicious, reliable, and lightning-fast meals from your favorite local restaurants.</p>
+
+        <h2>🍽 Our Mission</h2>
+        <p>We believe everyone deserves quick access to great food. Our mission is to connect hungry hearts with the best meals in town — hot, fresh, and just a few taps away.</p>
+
+        <h2>🚀 What Makes Us Different</h2>
+        <ul>
+            <li><strong>Speed & Reliability:</strong> With our optimized delivery system, your food arrives hot and on time — every time.</li>
+            <li><strong>Fresh & Local:</strong> We partner with local farms and chefs to bring you the freshest ingredients and unique flavors.</li>
+            <li><strong>Seamless Experience:</strong> From easy ordering to real-time tracking, we’ve streamlined the journey from kitchen to doorstep.</li>
+            <li><strong>Customer First:</strong> Our support team is always here to ensure your satisfaction with every bite.</li>
+        </ul>
+
+        <h2>📖 Our Story</h2>
+        <p>Foodzz started in 2025 with a simple idea: combine a love for food with a passion for tech. What began as a small local service has grown into a thriving platform connecting thousands of customers to their favorite meals every day.</p>
+
+        <h2>🤝 Join the Foodzz Family</h2>
+        <p>Whether you’re a food lover, a restaurant owner, or a local grower — there's a seat at our table for you. We’re more than a service; we’re a growing community built on trust, taste, and technology.</p>
+
+        <div class="faq-section">
+            <h2>❓ Frequently Asked Questions</h2>
+            <div class="faq-question" onclick="toggleAnswer('answer0')">Is there a minimum order value?</div>
+            <div class="faq-answer" id="answer0" style="display: none;">The minimum order value depends on the restaurant.</div>
+            <div class="faq-question" onclick="toggleAnswer('answer1')">Do you charge for delivery?</div>
+            <div class="faq-answer" id="answer1" style="display: none;">Yes, delivery charges vary based on distance and offers.</div>
+            <div class="faq-question" onclick="toggleAnswer('answer2')">How long do you take to deliver?</div>
+            <div class="faq-answer" id="answer2" style="display: none;">Delivery time depends on your location and restaurant.</div>
+            <div class="faq-question" onclick="toggleAnswer('answer3')">What are your delivery hours?</div>
+            <div class="faq-answer" id="answer3" style="display: none;">We deliver from 10 AM to 11 PM daily.</div>
+            <div class="faq-question" onclick="toggleAnswer('answer4')">Can I order from any location?</div>
+            <div class="faq-answer" id="answer4" style="display: none;">Yes, as long as the restaurant delivers to your area.</div>
+            <div class="faq-question" onclick="toggleAnswer('answer5')">Is single order from many restaurants possible?</div>
+            <div class="faq-answer" id="answer5" style="display: none;">No, each order is tied to a single restaurant.</div>
+            <div class="faq-question" onclick="toggleAnswer('answer6')">Do you support bulk orders?</div>
+            <div class="faq-answer" id="answer6" style="display: none;">Yes, we support bulk orders. Contact support for more info.</div>
+        </div>
+
+        <p><em>Hungry? We’re on the way.</em></p>
+    </div>
+
+    <script>
+        function toggleAnswer(id) {
+            var answer = document.getElementById(id);
+            if (answer.style.display === "none") {
+                answer.style.display = "block";
+            } else {
+                answer.style.display = "none";
+            }
+        }
+    </script>
+{% endblock %}

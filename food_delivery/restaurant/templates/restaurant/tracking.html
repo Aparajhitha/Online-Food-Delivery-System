@@ -1,0 +1,296 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Track Your Order - Foodzz{% endblock %}
+
+{% block content %}
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #f5f5f5;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .tracking-page {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+        }
+        .tracking-header {
+            padding: 1rem;
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .tracking-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: #333;
+        }
+        .tracking-header p {
+            margin: 0.2rem 0;
+            font-size: 0.95rem;
+            color: #555;
+        }
+        .map-container {
+            flex: 1;
+            position: relative;
+            min-height: 0; /* Prevents flex item from exceeding container */
+            overflow: hidden;
+        }
+        #map {
+            height: 100%;
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .tracking-card {
+            width: 100%;
+            background: #ffffff;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+            padding: 1.5rem;
+            box-sizing: border-box;
+            animation: slideUp 0.5s ease-out;
+            z-index: 1000;
+            max-height: 220px; /* Ensure card doesn't grow too large */
+            overflow-y: auto;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+        }
+        .status-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #f28c38;
+        }
+        .progress {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 1.2rem;
+        }
+        .progress div {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #333333;
+        }
+        .progress span {
+            display: block;
+            width: 30px;
+            height: 30px;
+            margin: 0 auto 8px;
+            border-radius: 50%;
+            line-height: 30px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+        .preparing { background: #f28c38; }
+        .out-for-delivery { background: #e07b39; }
+        .delivered { background: #cccccc; }
+        .status-info {
+            font-size: 0.95rem;
+            color: #555555;
+            line-height: 1.5;
+        }
+        .delivery-icon {
+            transition: transform 0.3s ease;
+        }
+        .delivery-icon:hover {
+            transform: scale(1.1);
+        }
+        @media (max-width: 600px) {
+            .tracking-card {
+                padding: 1rem;
+            }
+            .status-text {
+                font-size: 1rem;
+            }
+            .progress span {
+                width: 25px;
+                height: 25px;
+                line-height: 25px;
+            }
+            .tracking-header h1 {
+                font-size: 1.2rem;
+            }
+            .tracking-header p {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+    <div class="tracking-page">
+        <div class="tracking-header">
+            <h1>Tracking Order #{{ order.order_id }}</h1>
+            <p>Status: <span id="order-status">{{ order.status|title }}</span></p>
+            <p>Estimated Delivery: <span id="estimated-delivery">{{ order.estimated_delivery_time|date:"H:i, d M Y"|default:"Calculating..." }}</span></p>
+            <p>Arriving in: <span id="arrival-time">{{ calculate_eta|default:"Calculating..." }}</span> minutes</p>
+        </div>
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+        <div class="tracking-card">
+            <div class="status">
+                <div>
+                    <div class="status-text">Arriving in <span id="arrival-time-card">{{ calculate_eta|default:"Calculating..." }}</span> Mins.</div>
+                    <div style="font-size: 0.9rem; color: #777;">Food Delivery - Order #{{ order.order_id }}</div>
+                </div>
+                <div>
+                    <img src="{% static 'images/delivery-icon.png' %}" alt="Delivery" width="45" class="delivery-icon">
+                </div>
+            </div>
+            <div class="progress">
+                <div>
+                    <span class="{% if order.status == 'preparing' or order.status == 'shipped' or order.status == 'delivered' %}preparing{% else %}delivered{% endif %}" id="preparing-icon">🍳</span>
+                    Starting Preparation
+                </div>
+                <div>
+                    <span class="{% if order.status == 'shipped' or order.status == 'delivered' %}out-for-delivery{% else %}delivered{% endif %}" id="out-for-delivery-icon">🚚</span>
+                    Out for Delivery
+                </div>
+                <div>
+                    <span class="{% if order.status == 'delivered' %}preparing{% else %}delivered{% endif %}" id="delivered-icon">🍽</span>
+                    Delivered
+                </div>
+            </div>
+            <div class="status-info">
+                Current Status: <span id="order-status-card">{{ order.status|title }}</span> | 
+                Estimated Delivery: <span id="estimated-delivery-card">{{ order.estimated_delivery_time|date:"H:i, d M Y"|default:"Calculating..." }}</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <script>
+        const map = L.map('map').setView([0, 0], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        const defaultPos = [51.505, -0.09]; // Fallback location (e.g., London)
+        map.setView(defaultPos, 13);
+
+        let deliveryMarker = null;
+        let restaurantMarker = null;
+        let customerMarker = null;
+        let routingControl = null;
+
+        const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
+        const ws = new WebSocket(`${wsScheme}://${window.location.host}/ws/order/{{ order.order_id }}/`);
+        ws.onopen = function() {
+            console.log("WebSocket connection established");
+        };
+        ws.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            if (data.type === "order_update") {
+                const status = data.data.status;
+                const etaMinutes = data.data.eta_minutes || 'Calculating...';
+                const estimatedDelivery = data.data.estimated_delivery || 'Calculating...';
+
+                // Update status and ETA
+                document.getElementById('order-status').textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                document.getElementById('order-status-card').textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                document.getElementById('estimated-delivery').textContent = estimatedDelivery;
+                document.getElementById('estimated-delivery-card').textContent = estimatedDelivery;
+                document.getElementById('arrival-time').textContent = etaMinutes;
+                document.getElementById('arrival-time-card').textContent = etaMinutes;
+
+                // Update progress bar
+                const preparingIcon = document.getElementById('preparing-icon');
+                const outForDeliveryIcon = document.getElementById('out-for-delivery-icon');
+                const deliveredIcon = document.getElementById('delivered-icon');
+                preparingIcon.className = ['preparing', 'shipped', 'delivered'].includes(status) ? 'preparing' : 'delivered';
+                outForDeliveryIcon.className = ['shipped', 'delivered'].includes(status) ? 'out-for-delivery' : 'delivered';
+                deliveredIcon.className = status === 'delivered' ? 'preparing' : 'delivered';
+
+                // Update map markers
+                if (data.data.latitude && data.data.longitude) {
+                    const deliveryPos = [data.data.latitude, data.data.longitude];
+                    if (!deliveryMarker) {
+                        deliveryMarker = L.marker(deliveryPos, {
+                            icon: L.icon({
+                                iconUrl: '{% static "images/delivery-icon.png" %}',
+                                iconSize: [32, 32]
+                            })
+                        }).addTo(map).bindPopup('Delivery Partner').openPopup();
+                        map.setView(deliveryPos, 13);
+                    } else {
+                        deliveryMarker.setLatLng(deliveryPos);
+                    }
+                } else {
+                    console.log('No delivery coordinates available, using default position');
+                    map.setView(defaultPos, 13);
+                }
+
+                if (data.data.restaurant_latitude && data.data.restaurant_longitude) {
+                    const restaurantPos = [data.data.restaurant_latitude, data.data.restaurant_longitude];
+                    if (!restaurantMarker) {
+                        restaurantMarker = L.marker(restaurantPos, {
+                            icon: L.icon({
+                                iconUrl: 'https://maps.google.com/mapfiles/ms/icons/red-dot.png',
+                                iconSize: [32, 32]
+                            })
+                        }).addTo(map).bindPopup('Restaurant');
+                    }
+                }
+
+                if (data.data.customer_latitude && data.data.customer_longitude) {
+                    const customerPos = [data.data.customer_latitude, data.data.customer_longitude];
+                    if (!customerMarker) {
+                        customerMarker = L.marker(customerPos, {
+                            icon: L.icon({
+                                iconUrl: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png',
+                                iconSize: [32, 32]
+                            })
+                        }).addTo(map).bindPopup('Your Location');
+                    }
+                }
+
+                if (data.data.restaurant_latitude && data.data.restaurant_longitude && data.data.customer_latitude && data.data.customer_longitude) {
+                    if (routingControl) {
+                        map.removeControl(routingControl);
+                    }
+                    routingControl = L.Routing.control({
+                        waypoints: [
+                            L.latLng(data.data.restaurant_latitude, data.data.restaurant_longitude),
+                            L.latLng(data.data.customer_latitude, data.data.customer_longitude)
+                        ],
+                        lineOptions: {
+                            styles: [{ color: '#f28c38', weight: 4 }]
+                        },
+                        createMarker: function() { return null; },
+                        routeWhileDragging: false
+                    }).addTo(map);
+                }
+
+                if (data.data.status === 'delivered') {
+                    ws.close();
+                }
+            }
+        };
+
+        ws.onclose = function() {
+            console.log('WebSocket closed');
+        };
+        ws.onerror = function(error) {
+            console.error('WebSocket error:', error);
+        };
+    </script>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Home - Foodzz{% endblock %}
+
+{% block content %}
+    <!-- Add the cart icon at the top right corner (inside main content or hero) -->
+    {% if user.is_authenticated %}
+    <div class="fixed top-4 right-4 z-50">
+        <a href="{% url 'cart_view' %}" class="relative inline-block text-orange-600 hover:text-orange-700">
+            <i class="fas fa-shopping-cart fa-2x"></i>
+            <span 
+                id="cart-count" 
+                class="absolute -top-2 -right-3 bg-red-600 text-white rounded-full px-2 text-xs font-semibold">
+                {{ cart_count|default:0 }}
+            </span>
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Hero Section -->
+    <section class="bg-orange-500 text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4" style="color:white;">Order Delicious Food Anytime</h1>
+            <p class="text-lg md:text-xl mb-8">Explore a variety of cuisines and get them delivered to your door in minutes.</p>
+            <div class="max-w-md mx-auto">
+                <input type="text" placeholder="Enter your delivery address" class="w-full px-4 py-2 rounded-l-md border-none focus:ring-2 focus:ring-orange-300">
+                <a href="{% url 'restaurant_list_view' %}" class="inline-block bg-white text-orange-500 px-6 py-2 rounded-r-md font-semibold hover:bg-gray-100">Find Food</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Restaurants -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Featured Restaurants</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Restaurant Card 1 -->
+                <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4" alt="Restaurant 1" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Pizza Palace</h3>
+                        <p class="text-gray-600">Italian, Pizza, Fast Food</p>
+                        <p class="text-gray-500 mt-2">⭐ 4.5 (200 reviews)</p>
+                        <a href="{% url 'restaurant_menu_view' 21 %}" class="mt-4 inline-block text-orange-500 font-semibold hover:text-orange-600">View Menu</a>
+                    </div>
+                </div>
+                <!-- Restaurant Card 2 -->
+                <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
+                    <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9" alt="Restaurant 2" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Sushi Haven</h3>
+                        <p class="text-gray-600">Japanese, Sushi, Asian</p>
+                        <p class="text-gray-500 mt-2">⭐ 4.8 (150 reviews)</p>
+                        <a href="{% url 'restaurant_menu_view' 22 %}" class="mt-4 inline-block text-orange-500 font-semibold hover:text-orange-600">View Menu</a>
+                    </div>
+                </div>
+                <!-- Restaurant Card 3 -->
+                <div class="bg-gray-100 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
+                    <img src="{% static 'restaurant/images/burger bonanza.jpeg' %}" alt="Restaurant 3" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Burger Bonanza</h3>
+                        <p class="text-gray-600">American, Burgers, Fries</p>
+                        <p class="text-gray-500 mt-2">⭐ 4.3 (180 reviews)</p>
+                        <a href="{% url 'restaurant_menu_view' 23 %}" class="mt-4 inline-block text-orange-500 font-semibold hover:text-orange-600">View Menu</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Horizontal Scrolling Categories Bar -->
+    <section class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex overflow-x-auto space-x-4 pb-4 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200">
+                <!-- Category: ALL -->
+                <div class="flex-shrink-0 text-center">
+                    <div class="relative w-32 h-32">
+                        <img src="{% static 'restaurant/images/specials.jpeg' %}" alt="All" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    <p class="mt-2 text-gray-700 font-semibold">ALL</p>
+                </div>
+                <!-- Category: Specials -->
+                <div class="flex-shrink-0 text-center">
+                    <div class="relative w-32 h-32">
+                        <img src="{% static 'restaurant/images/summer.jpeg' %}" alt="Specials" class="w-full h-full object-cover rounded-lg">
+                        <span class="absolute top-2 left-2 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded-full">SUMMER</span>
+                    </div>
+                    <p class="mt-2 text-gray-700 font-semibold">Specials</p>
+                </div>
+                <!-- Category: Biryani -->
+                <div class="flex-shrink-0 text-center">
+                    <div class="relative w-32 h-32">
+                        <img src="{% static 'restaurant/images/biriyani.jpeg' %}" alt="Biryani" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    <p class="mt-2 text-gray-700 font-semibold">Biryani</p>
+                </div>
+                <!-- Category: Chicken -->
+                <div class="flex-shrink-0 text-center">
+                    <div class="relative w-32 h-32">
+                        <img src="{% static 'restaurant/images/chciken.jpeg' %}" alt="Chicken" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    <p class="mt-2 text-gray-700 font-semibold">Chicken</p>
+                </div>
+                <!-- Category: Fried Rice -->
+                <div class="flex-shrink-0 text-center">
+                    <div class="relative w-32 h-32">
+                        <img src="{% static 'restaurant/images/fried rice.jpeg' %}" alt="Fried Rice" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    <p class="mt-2 text-gray-700 font-semibold">Fried Rice</p>
+                </div>
+                <div class="flex-shrink-0 text-center">
+                    <div class="relative w-32 h-32">
+                        <img src="{% static 'restaurant/images/dessert.jpeg' %}" alt="Dessert" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    <p class="mt-2 text-gray-700 font-semibold">Desserts</p>
+                </div>
+                <div class="flex-shrink-0 text-center">
+                    <div class="relative w-32 h-32">
+                        <img src="{% static 'restaurant/images/pasta.jpeg' %}" alt="Pasta" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    <p class="mt-2 text-gray-700 font-semibold">Pasta</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-orange-100 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Hungry? Start Ordering Now!</h2>
+            <p class="text-lg text-gray-600 mb-8">Join thousands of foodies enjoying quick and easy food delivery.</p>
+            <a href="{% url 'restaurant_list_view' %}" class="inline-block bg-orange-500 text-white px-8 py-3 rounded-md font-semibold hover:bg-orange-600">Get Started</a>
+        </div>
+    </section>
+
+    <!-- Add custom scrollbar styles -->
+    <style>
+        .scrollbar-thin {
+            scrollbar-width: thin;
+        }
+        .scrollbar-thumb-gray-400::-webkit-scrollbar-thumb {
+            background-color: #9ca3af;
+            border-radius: 10px;
+        }
+        .scrollbar-track-gray-200::-webkit-scrollbar-track {
+            background-color: #e5e7eb;
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            height: 8px;
+        }
+    </style>
+{% endblock %}

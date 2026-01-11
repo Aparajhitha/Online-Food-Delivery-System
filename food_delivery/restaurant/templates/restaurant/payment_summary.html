@@ -1,0 +1,170 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}Payment Summary{% endblock %}
+{% block meta %}
+<meta http-equiv="refresh" content="5;url={% url 'track_order' order_id=order.order_id %}">
+{% endblock %}
+{% block content %}
+<div class="card">
+    <img src="{% static 'images/package-icon.png' %}" alt="Food Order">
+    <div class="title">Order Confirmed!</div>
+    <div class="desc">
+        Your food order is being prepared and will be out for delivery soon. Track its journey now!
+    </div>
+    <div class="order-id">
+        Order #{{ order.order_id }}
+    </div>
+    <button class="btn track" id="trackButton" data-order-id="{{ order.order_id }}">
+        Track Order on Map
+    </button>
+    <button class="btn info">
+        📦 View Order Information
+    </button>
+    <div class="footer">
+        Need assistance? <a href="{% url 'support_home' order_id=order.order_id %}">Chat with Support</a>
+    </div>
+</div>
+
+<script>
+    const trackButton = document.getElementById('trackButton');
+    trackButton.addEventListener('click', function () {
+        const orderId = this.getAttribute('data-order-id');
+        if (orderId) {
+            window.location.href = `/track-order/${orderId}/`;
+        } else {
+            alert('Error: Order ID is missing.');
+        }
+    });
+
+    setTimeout(function() {
+        const redirectUrl = "{% url 'track_order' order_id=order.order_id %}";
+        if (redirectUrl) {
+            window.location.href = redirectUrl;
+        } else {
+            console.error("Redirect URL is empty or invalid");
+            alert("Unable to redirect to tracking page. Please click 'Track Order on Map'.");
+        }
+    }, 5000);
+</script>
+
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #ffe4b5 0%, #fff5e6 100%);
+        overflow: hidden;
+    }
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        padding: 2.5rem;
+        width: 350px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-10px);
+    }
+    .card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent);
+        opacity: 0.5;
+        pointer-events: none;
+    }
+    .card img {
+        width: 100px;
+        margin-bottom: 20px;
+        transition: transform 0.3s ease;
+    }
+    .card img:hover {
+        transform: scale(1.1) rotate(5deg);
+    }
+    .title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #ff8c00;
+        margin-bottom: 10px;
+    }
+    .desc {
+        font-size: 0.95rem;
+        color: #666;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+    .btn {
+        display: block;
+        width: 100%;
+        padding: 0.85rem;
+        font-size: 1rem;
+        font-weight: 500;
+        border: none;
+        border-radius: 12px;
+        margin: 15px 0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+    .btn.track {
+        background: linear-gradient(45deg, #ff8c00, #ff4500);
+        color: #fff;
+        box-shadow: 0 5px 15px rgba(255, 140, 0, 0.4);
+    }
+    .btn.track:hover {
+        background: linear-gradient(45deg, #ff4500, #ff8c00);
+        transform: scale(1.05);
+    }
+    .btn.track::after {
+        content: '🚚';
+        position: absolute;
+        right: 20px;
+        font-size: 1.2rem;
+        transition: transform 0.3s ease;
+    }
+    .btn.track:hover::after {
+        transform: translateX(5px);
+    }
+    .btn.info {
+        background: #e0e0e0;
+        color: #333;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    .btn.info:hover {
+        background: #d0d0d0;
+        transform: scale(1.05);
+    }
+    .footer {
+        margin-top: 20px;
+        font-size: 0.9rem;
+        color: #777;
+    }
+    .footer a {
+        color: #ff8c00;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+    .footer a:hover {
+        color: #ff4500;
+    }
+    .order-id {
+        font-size: 0.85rem;
+        color: #888;
+        margin-top: 10px;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'restaurant/base.html' %}
+{% load static %}
+
+{% block title %}{{ restaurant.name }} Menu - Foodzz{% endblock %}
+{% block content %}
+<div class="container py-8">
+    <h2 class="text-3xl font-bold mb-6 text-orange-600">{{ restaurant.name }} Menu</h2>
+    <p class="text-gray-600 mb-4">Cart Items: {{ cart_count }}</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for item in menu_items %}
+        <div class="bg-gray-100 rounded-lg shadow-md p-4">
+            <img src="{{ item.image.url|default:'/static/images/placeholder.png' }}" alt="{{ item.name }}" class="w-full h-32 object-cover rounded mb-2">
+            <h3 class="text-xl font-semibold">{{ item.name }}</h3>
+            <p class="text-gray-600">{{ item.description }}</p>
+            <p class="text-gray-800 font-bold mt-2">₹{{ item.price|floatformat:2 }}</p>
+            {% if item.available %}
+            <button class="add-to-cart mt-4 inline-block bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600" data-menu-item-id="{{ item.id }}" data-quantity="1">
+                Add to Cart
+            </button>
+            {% else %}
+            <p class="text-red-500 mt-4">Unavailable</p>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-gray-600">No menu items available.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.add-to-cart').forEach(button => {
+    button.addEventListener('click', function() {
+        const menuItemId = this.getAttribute('data-menu-item-id');
+        fetch(`/cart/add/${menuItemId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error adding to cart: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            alert('Error adding to cart: ' + error.message);
+        });
+    });
+});
+</script>
+{% endblock %}

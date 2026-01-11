@@ -1,0 +1,95 @@
+<!-- restaurant/templates/restaurant/home.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Foodzz - Home</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f3f8f4;
+        }
+        .navbar {
+            background-color: #ff5e14;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        .navbar h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            background-color: #ff8345;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        .nav-links a:hover {
+            background-color: #ff994f;
+        }
+        .hero {
+            background-color: #ff5e14;
+            color: white;
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .hero h2 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .search-box input[type="text"] {
+            padding: 10px;
+            width: 300px;
+            max-width: 80%;
+            border: none;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        .search-box button {
+            padding: 10px 20px;
+            background-color: white;
+            color: #ff5e14;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .search-box button:hover {
+            background-color: #ff994f;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Foodzz</h1>
+        <div class="nav-links">
+            <a href="{% url 'restaurant_admin:admin_login' %}">Login as Admin</a>
+            <a href="#">Login as Customer</a>
+        </div>
+    </div>
+    <div class="hero">
+        <h2>Order Delicious Food Anytime</h2>
+        <p>Explore a variety of cuisines and get them delivered to your door in minutes.</p>
+        <div class="search-box">
+            <input type="text" placeholder="Enter your delivery address">
+            <button>Find Food</button>
+        </div>
+    </div>
+</body>
+</html>

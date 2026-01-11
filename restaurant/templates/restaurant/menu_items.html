@@ -1,0 +1,60 @@
+{% extends 'restaurant/base.html' %}
+
+{% block title %}{{ restaurant.name }} Menu{% endblock %}
+
+{% block content %}
+    <h1>{{ restaurant.name }} Menu</h1>
+    <div class="menu-container">
+        {% for item in menu_items %}
+            <div class="menu-item">
+                <img src="{{ item.image.url }}" alt="{{ item.name }}" class="menu-item-image">
+                <div class="menu-item-details">
+                    <h2>{{ item.name }}</h2>
+                    <p class="description">{{ item.description }}</p>
+                    <p class="price">Price: ${{ item.price }}</p>
+                    <button class="add-button" data-item-id="{{ item.id }}" data-item-name="{{ item.name }}" data-item-price="{{ item.price }}">Add +</button>
+                </div>
+            </div>
+        {% empty %}
+            <p>No menu items available.</p>
+        {% endfor %}
+    </div>
+
+    <div id="cart-count">0</div> <!-- Display cart count -->
+
+    <script>
+        // JavaScript to handle the "Add" button click
+        document.querySelectorAll('.add-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const itemId = this.getAttribute('data-item-id');
+                const itemName = this.getAttribute('data-item-name');
+                const itemPrice = parseFloat(this.getAttribute('data-item-price'));
+
+                addToCart(itemId, itemName);
+            });
+        });
+
+        function addToCart(itemId, itemName) {
+            fetch(`/add_to_cart/${itemId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}', // Include CSRF token for security
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({}) // Send an empty body
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update the cart count
+                    const cartCountElement = document.getElementById('cart-count');
+                    cartCountElement.innerText = data.new_count; // Update the count
+                    alert(`${itemName} has been added to your cart!`);  // Feedback to user
+                } else {
+                    alert('Failed to add item to cart.'); // Handle failure
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+{% endblock %}

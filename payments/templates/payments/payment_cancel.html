@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment Cancelled</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body class="bg-orange-50 min-h-screen flex items-center justify-center">
+    <div class="bg-white p-8 rounded-xl shadow-lg border-2 border-orange-200 max-w-md w-full text-center transition-all hover:shadow-xl">
+        <h1 class="text-3xl font-bold text-orange-600 mb-4">Payment Cancelled</h1>
+        <p class="text-gray-700 text-lg mb-2">Order ID: {{ order_id }}</p>
+        <p class="text-gray-700 text-lg mb-6">Your payment was cancelled. Please try again.</p>
+        <a href="{% url 'select_payment' %}" class="bg-orange-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-orange-700 transition-all duration-300 shadow-lg hover:shadow-xl inline-flex items-center">
+            Try Again <i class="fas fa-redo ml-2"></i>
+        </a>
+    </div>
+</body>
+</html>

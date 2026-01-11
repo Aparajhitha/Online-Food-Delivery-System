@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Restaurant Admin Home - Foodzz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6fdfb;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            background-color: #ff6600;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .dashboard {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #ff6600;
+        }
+        .btn {
+            display: block;
+            margin: 10px auto;
+            background-color: #ff6600;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            width: 80%;
+            font-size: 16px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header"><h1>Welcome, {{ restaurant.name }} Admin!</h1></div>
+    <div class="dashboard">
+        <h2>Restaurant Admin Panel</h2>
+        <p>Manage your restaurant's menu and settings.</p>
+        <a href="{% url 'restaurant_admin:admin_dashboard' %}" class="btn">Go to Dashboard</a>
+        <a href="{% url 'restaurant_admin:add_item' %}" class="btn">Add New Item</a>
+        <a href="{% url 'restaurant_admin:remove_item' %}" class="btn">Remove an Item</a>
+        <a href="{% url 'restaurant_admin:update_item' %}" class="btn">Update Food Item</a>
+        <a href="{% url 'restaurant_admin:logout' %}" class="btn">Logout</a>
+    </div>
+</body>
+</html>
